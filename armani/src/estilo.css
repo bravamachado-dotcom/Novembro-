@@ -169,7 +169,7 @@ dialog .lin { display: flex; gap: 8px; justify-content: flex-end; }
 .marca.disponivel { fill: var(--disponivel); } .marca.reservado { fill: var(--reservado); } .marca.vendido { fill: var(--vendido); }
 .marca.apagada { fill-opacity: .06; stroke-opacity: .25; }
 .marca.sel { fill-opacity: .85; stroke: var(--ouro2); stroke-width: 3px; }
-.rot { font: 600 8px Montserrat, sans-serif; fill: #fff; paint-order: stroke; stroke: #0b1220; stroke-width: 2px; stroke-linejoin: round; }
+.rot { font-family: Montserrat, sans-serif; font-weight: 600; fill: #fff; paint-order: stroke; stroke: #0b1220; stroke-width: 2px; stroke-linejoin: round; }
 .fo-barra { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .fo-barra > button, .seg { border: 1px solid var(--linha); background: rgba(14,22,38,.9); border-radius: 10px; }
 .fo-barra > button { padding: 10px 14px; font-size: 14px; font-weight: 600; min-height: 42px; }

@@ -14,11 +14,11 @@ npm run publicar:armani # gera docs/armani/ para o GitHub Pages
 
 ## O que tem
 
-- **Render oficial** (tela inicial): a imagem da Embraed com as 26 janelas do Tipo 2 marcadas,
-  clicáveis e coloridas pelo status. Dá para alternar entre o zoom na fase e a torre inteira.
-  As marcações ficam em `armani/src/ui/foto.js` (`FAIXA`, em pixels da imagem). Para trocar
-  por um render em alta resolução, substitua `public/assets/armani/torre-tipologias.jpg` e
-  ajuste esses números na mesma proporção.
+- **Renders oficiais** (tela inicial): frente mar, aérea e tipologias, com as 26 janelas do
+  Tipo 2 marcadas, clicáveis e coloridas pelo status. Dá para alternar entre o zoom na fase e a torre inteira.
+  As marcações ficam em `armani/src/ui/foto.js` (lista `FOTOS`, campo `faixa`, em pixels de
+  cada imagem). Para trocar por um render em alta resolução, substitua o arquivo em
+  `public/assets/armani/` e multiplique os números pela nova escala.
 - **Torre de 82 pavimentos** modelada a partir da imagem de tipologias da Embraed:
   embasamento, Beach Houses, Tipo 2, Duplex, Tipo 1, Penthouses e coroamento em madeira.
   Os limites entre as faixas são aproximados.
