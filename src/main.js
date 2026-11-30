@@ -9,6 +9,7 @@ import { COR_STATUS } from './cena/materiais.js';
 import { dataLocal, direcaoSol, horariosSol, solNaUnidade, horasDeSol } from './cena/sol.js';
 import { Interiores } from './cena/interiores.js';
 import { htmlFicha, ligarFicha, htmlSol, esc, cap } from './ui/ficha.js';
+import { criarFotos } from './ui/fotos.js';
 
 const $ = (s) => document.querySelector(s);
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -123,7 +124,8 @@ function renderUsuario() {
     : `<button id="entrar">Entrar</button>`;
 }
 
-function renderTudo() { renderResumo(); renderFiltros(); renderGrade(); renderUsuario(); pintar(); if (est.sel) abrirFicha(est.sel, false); }
+function renderTudo() { renderResumo(); renderFiltros(); renderGrade(); renderUsuario(); pintar(); fotos?.render(); if (est.sel) abrirFicha(est.sel, false); }
+let fotos;
 
 /* ---------- Ficha ---------- */
 function abrirFicha(id, focar = true) {
@@ -134,11 +136,11 @@ function abrirFicha(id, focar = true) {
   el.hidden = false;
   ligarFicha(el, u);
   atualizarSolFicha();
-  renderGrade(); pintar();
-  if (focar) focarUnidade(u);
+  renderGrade(); pintar(); fotos?.render();
+  if (focar && !fotos?.aberto()) focarUnidade(u);
 }
 
-function fecharFicha() { est.sel = null; $('#ficha').hidden = true; renderGrade(); pintar(); atualizarSolInfo(); }
+function fecharFicha() { est.sel = null; $('#ficha').hidden = true; renderGrade(); pintar(); fotos?.render(); atualizarSolInfo(); }
 
 function atualizarSolFicha() {
   if (!est.sel) return;
@@ -219,9 +221,9 @@ $('.abas').addEventListener('click', (e) => {
 });
 $('#filtros').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  est.filtro = b.dataset.f; renderFiltros(); renderGrade(); pintar();
+  est.filtro = b.dataset.f; renderFiltros(); renderGrade(); pintar(); fotos?.render();
 });
-$('#so-disp').addEventListener('change', (e) => { est.soDisp = e.target.checked; renderGrade(); pintar(); });
+$('#so-disp').addEventListener('change', (e) => { est.soDisp = e.target.checked; renderGrade(); pintar(); fotos?.render(); });
 $('#grade').addEventListener('click', (e) => { const b = e.target.closest('.un'); if (b) abrirFicha(b.dataset.id); });
 
 /* ---------- Câmeras ---------- */
@@ -251,6 +253,7 @@ $('#cameras').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'cores') { est.cores = !est.cores; b.classList.toggle('ativo', est.cores); b.setAttribute('aria-pressed', est.cores); pintar(); return; }
   if (b.dataset.cam) irCamera(b.dataset.cam);
+  if (b.dataset.amb === 'fotos') fotos.abrir();
   if (b.dataset.amb === 'hall') entrarHall();
   if (b.dataset.amb === 'garagem') entrarGaragem();
 });
@@ -308,13 +311,13 @@ $('#voltar').addEventListener('click', () => {
 });
 
 // Foto 360 de drone daquele andar, se existir em public/vistas/<torre>-<andar>.jpg
-const fotos = {};
+const fotosDrone = {};
 function fotoDrone(torre, andar) {
   const chave = `${torre}-${andar}`;
-  if (chave in fotos) return Promise.resolve(fotos[chave]);
+  if (chave in fotosDrone) return Promise.resolve(fotosDrone[chave]);
   return new Promise((ok) => new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}vistas/${chave}.jpg`,
-    (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ok((fotos[chave] = t)); },
-    undefined, () => ok((fotos[chave] = null))));
+    (t) => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; ok((fotosDrone[chave] = t)); },
+    undefined, () => ok((fotosDrone[chave] = null))));
 }
 
 async function entrarApartamento(u) {
@@ -396,11 +399,14 @@ renderer.setAnimationLoop(() => {
 /* ---------- Início ---------- */
 (async () => {
   repo = await criarRepositorio();
+  fotos = criarFotos({ statusDe, visivel, abrirFicha, usuario: () => repo.usuario, selecionada: () => est.sel });
+  $('#fotos-3d').addEventListener('click', () => fotos.fechar());
   repo.assinar(renderTudo);
   const c = CAMS.frente; camera.position.set(...c.pos); controles.target.copy(c.alvo);
   const agora = new Date();
   est.mes = agora.getMonth() + 1; $('#mes').value = est.mes;
   redimensionar(); renderTudo(); aplicarHorario();
   setTimeout(() => $('#carregando').classList.add('saiu'), 500);
-  window.espelho = { est, repo, meshes, camera, controles, irCamera, abrirFicha, entrarApartamento: (id) => entrarApartamento(porId[id]), entrarHall, entrarGaragem };
+  fotos.abrir(); // abre nas renderizações oficiais
+  window.espelho = { est, repo, fotos, meshes, camera, controles, irCamera, abrirFicha, entrarApartamento: (id) => entrarApartamento(porId[id]), entrarHall, entrarGaragem };
 })();

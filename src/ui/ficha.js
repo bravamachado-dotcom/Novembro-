@@ -25,7 +25,7 @@ function plantaSvg(u) {
 export function htmlFicha(u, reg, status, usuario, modoRepo) {
   const p = PLANOS[u.plano];
   const tit = `${nomeTorre(u.torre)} · ${u.numero}`;
-  const andarTxt = u.cobertura ? `${u.andar}º · Cobertura` : u.duplex ? `${u.andar}º e mezanino (duplex)` : `${u.andar}º pavimento`;
+  const andarTxt = u.cobertura ? `${u.andar}º · Cobertura` : u.duplex ? `${u.andar}º e mezanino` : `${u.andar}º pavimento`;
   const podeVer = status !== 'vendido' && u.valor;
   const reservaInfo = status === 'reservado' && reg?.corretor_nome
     ? `<p class="aviso">Reservada por <b>${esc(reg.corretor_nome)}</b>${reg.cliente ? ` para ${esc(reg.cliente)}` : ''}${reg.expira_em ? ` até ${new Date(reg.expira_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : ''}.</p>` : '';

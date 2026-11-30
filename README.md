@@ -17,6 +17,12 @@ A pasta `dist/` pode ser publicada de graça no GitHub Pages, Netlify ou Vercel.
 
 ## O que tem
 
+- **Fotos oficiais** (tela inicial): as renderizações da KDS em alta resolução, com as
+  janelas clicáveis e coloridas pelo status. As 8 unidades de frente mar da Torre I já estão
+  marcadas na fachada frontal. O gerente, logado, usa "Marcar unidades" para traçar as
+  janelas em qualquer foto (clique nos cantos) e "Exportar" para salvar as áreas em
+  `src/dados/marcacoes.js`.
+
 - **Duas torres** com uma unidade clicável por janela, colorida pelo status:
   verde disponível, laranja reservado e cinza vendido. O botão "Cores de status"
   mostra o vidro como ficará na obra pronta.
