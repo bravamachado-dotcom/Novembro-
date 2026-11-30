@@ -131,7 +131,13 @@ export function criarFotos({ statusDe, visivel, abrirFicha, usuario, selecionada
   });
   abas.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mostrar(b.dataset.foto); });
 
+  // Primeira foto que tem unidades marcadas daquela torre (ou null).
+  function fotoDaTorre(t) {
+    return FOTOS.find((f) => Object.keys(marcas[f.id] || {}).some((id) => porId[id]?.torre === t))?.id || null;
+  }
+
   return {
+    mostrar, fotoDaTorre,
     abrir() { raiz.hidden = false; mostrar(atual); requestAnimationFrame(encaixar); },
     fechar() { raiz.hidden = true; edicao = null; },
     render,

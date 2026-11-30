@@ -6,8 +6,8 @@
   <title>Espelho de vendas · Vista Artefacto</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-Dw-0LPsO.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BKiDkGd6.css">
+  <script type="module" crossorigin src="./assets/index-DbhxWZq0.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-COgBH7b9.css">
 </head>
 <body>
   <div id="app">
@@ -33,6 +33,10 @@
         <div class="f-palco"><img alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
         <div class="f-barra">
           <button id="fotos-3d">← Maquete 3D</button>
+          <div class="seg-torre" role="group" aria-label="Escolher torre">
+            <button data-escolha="1">Torre I</button>
+            <button data-escolha="2">Torre II</button>
+          </div>
           <p class="f-legenda"></p>
           <div class="f-editor"></div>
         </div>
@@ -44,6 +48,12 @@
         <div id="interior-titulo"></div>
         <div id="pontos"></div>
         <p id="interior-dica">Arraste para olhar em volta. Toque nos círculos do piso para andar.</p>
+      </div>
+
+      <div id="dica" hidden>
+        <p id="dica-txt"></p>
+        <button id="ver-lista">Ver lista ↓</button>
+        <button id="fechar-dica" aria-label="Fechar aviso">✕</button>
       </div>
 
       <section id="barra-sol" aria-label="Horário e mês">

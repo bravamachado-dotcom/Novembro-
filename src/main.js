@@ -132,6 +132,7 @@ function abrirFicha(id, focar = true) {
   const u = porId[id]; est.sel = id;
   if (u.torre !== est.torre) { est.torre = u.torre; renderResumo(); renderFiltros(); }
   const el = $('#ficha');
+  $('#dica').hidden = true;
   el.innerHTML = htmlFicha(u, repo.dados[id], statusDe(id), repo.usuario, repo.modo);
   el.hidden = false;
   ligarFicha(el, u);
@@ -214,10 +215,30 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- Painel: eventos ---------- */
+// Escolher a torre: mostra a foto oficial dela quando existe; se não, a maquete 3D apontada para ela.
+function escolherTorre(t) {
+  est.torre = t; est.filtro = 'todas';
+  renderResumo(); renderFiltros(); renderGrade(); pintar();
+  document.querySelectorAll('[data-escolha]').forEach((b) => b.classList.toggle('ativo', +b.dataset.escolha === t));
+  if (est.modo !== 'externo') return;
+  const foto = fotos?.fotoDaTorre(t);
+  if (fotos?.aberto() && foto) { fotos.mostrar(foto); return; }
+  fotos?.fechar();
+  irCamera(`torre${t}`);
+  mostrarDica(t, !foto);
+}
+function mostrarDica(t, semFoto) {
+  $('#dica-txt').innerHTML = `<b>${nomeTorre(t)}:</b> toque numa janela colorida<span class="longo"> para ver a unidade, ou escolha na lista de unidades.${semFoto ? ' Esta torre ainda não tem renderização oficial com as unidades, por isso aparece na maquete 3D.' : ''}</span><span class="curto"> ou veja a lista.</span>`;
+  $('#dica').hidden = false;
+}
+$('#fechar-dica').addEventListener('click', () => { $('#dica').hidden = true; });
+$('#ver-lista').addEventListener('click', () => $('#grade').scrollIntoView({ behavior: 'smooth', block: 'start' }));
 $('.abas').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  est.torre = +b.dataset.torre; est.filtro = 'todas';
-  renderResumo(); renderFiltros(); renderGrade(); pintar();
+  escolherTorre(+b.dataset.torre);
+});
+document.querySelector('.seg-torre').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-escolha]'); if (b) escolherTorre(+b.dataset.escolha);
 });
 $('#filtros').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -233,6 +254,8 @@ const CAMS = {
   lateral: { pos: [5, 26, -165], alvo: CENTRO },
   fundos: { pos: [185, 42, 30], alvo: CENTRO },
   aerea: { pos: [-60, 210, 150], alvo: new THREE.Vector3(10, 0, 0) },
+  torre1: { pos: [-100, 26, 72], alvo: new THREE.Vector3(-26, 12, 0) },
+  torre2: { pos: [2, 34, 88], alvo: new THREE.Vector3(46, 20, 0) },
 };
 let voo = null;
 function voar(pos, alvo, dur = 1.4) {
@@ -253,7 +276,7 @@ $('#cameras').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'cores') { est.cores = !est.cores; b.classList.toggle('ativo', est.cores); b.setAttribute('aria-pressed', est.cores); pintar(); return; }
   if (b.dataset.cam) irCamera(b.dataset.cam);
-  if (b.dataset.amb === 'fotos') fotos.abrir();
+  if (b.dataset.amb === 'fotos') { $('#dica').hidden = true; fotos.abrir(); }
   if (b.dataset.amb === 'hall') entrarHall();
   if (b.dataset.amb === 'garagem') entrarGaragem();
 });
@@ -296,6 +319,7 @@ canvas.addEventListener('pointermove', (e) => {
 addEventListener('pointerup', () => { arrasto = null; });
 
 function mostrarInterior(titulo) {
+  $('#dica').hidden = true;
   est.modo = 'interno';
   controles.enabled = false;
   $('#cameras').hidden = true; $('#barra-sol').hidden = true; $('#interior').hidden = false;
@@ -401,7 +425,8 @@ renderer.setAnimationLoop(() => {
 (async () => {
   repo = await criarRepositorio();
   fotos = criarFotos({ statusDe, visivel, abrirFicha, usuario: () => repo.usuario, selecionada: () => est.sel });
-  $('#fotos-3d').addEventListener('click', () => fotos.fechar());
+  $('#fotos-3d').addEventListener('click', () => { fotos.fechar(); mostrarDica(est.torre, false); });
+  document.querySelector('[data-escolha="1"]').classList.add('ativo');
   repo.assinar(renderTudo);
   const c = CAMS.frente; camera.position.set(...c.pos); controles.target.copy(c.alvo);
   const agora = new Date();
