@@ -1,4 +1,4 @@
-import { PLANOS, brl, m2, nomeTorre, tipologia, vista } from '../dados/unidades.js';
+import { PLANOS, ATE_CHAVES, brl, m2, nomeTorre, tipologia, vista } from '../dados/unidades.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const NOME_STATUS = { disponivel: 'Disponível', reservado: 'Reservado', vendido: 'Vendido' };
@@ -75,10 +75,10 @@ export function htmlFicha(u, reg, status, usuario, modoRepo) {
   </section>
 
   ${podeVer ? `<section class="f-sec sim"><h3>Simulador de parcelas</h3>
-    <p>Começa no fluxo da tabela: entrada ${p.entrada}%, ${p.nMensais} mensais, ${p.nPeriodicas} ${p.periodo}${p.chaves ? ` e ${p.chaves}% nas chaves` : ''}.</p>
-    <label>Entrada <output id="o-ent"></output><input id="s-ent" type="range" min="5" max="60" step="1" value="${p.entrada}"></label>
-    <label>Mensais (total) <output id="o-men"></output><input id="s-men" type="range" min="0" max="60" step="1" value="${p.mensais}"></label>
-    <label>Intermediárias (total) <output id="o-per"></output><input id="s-per" type="range" min="0" max="60" step="1" value="${p.periodicas}"></label>
+    <p>Até a entrega das chaves o cliente paga <b>${ATE_CHAVES}% (${brl(u.valor * ATE_CHAVES / 100)})</b>. Distribua esse valor entre entrada, mensais e intermediárias. Os outros ${100 - ATE_CHAVES}% ficam para as chaves ou o financiamento.</p>
+    <label>Entrada <output id="o-ent"></output><input id="s-ent" type="range" min="5" max="${ATE_CHAVES}" step="1" value="${p.entrada}"></label>
+    <label>Mensais (total) <output id="o-men"></output><input id="s-men" type="range" min="0" max="${ATE_CHAVES - p.entrada}" step="1" value="${p.mensais}"></label>
+    <p class="nota" id="o-per"></p>
     <div class="linha2">
       <label>Nº de mensais<input id="n-men" type="number" min="1" max="120" value="${p.nMensais}"></label>
       <label>Intermediárias
@@ -88,7 +88,7 @@ export function htmlFicha(u, reg, status, usuario, modoRepo) {
     <label>Nº de intermediárias<input id="n-per" type="number" min="0" max="20" value="${p.nPeriodicas}"></label>
     <table class="parcelas"><tbody id="tab-parc"></tbody></table>
     <p class="nota">Simulação sem correção monetária sobre o valor de tabela. As condições finais são as do contrato.</p>
-    <button class="btn sec" data-acao="restaurar" style="width:100%;margin-top:8px">Voltar ao fluxo da tabela</button>
+    <button class="btn sec" data-acao="restaurar" style="width:100%;margin-top:8px">Voltar ao fluxo padrão (15% · 20% · 15% · 50%)</button>
   </section>` : ''}
   `;
 }
@@ -102,29 +102,40 @@ export function ligarFicha(el, u) {
 
   const s = (id) => el.querySelector('#' + id);
   if (!s('s-ent')) return;
-  const calc = () => {
-    let ent = +s('s-ent').value, men = +s('s-men').value, per = +s('s-per').value;
-    if (ent + men + per > 100) { per = Math.max(0, 100 - ent - men); s('s-per').value = per; }
-    const chaves = 100 - ent - men - per;
-    const nm = Math.max(1, +s('n-men').value || 1), np = Math.max(0, +s('n-per').value || 0);
+  // A soma até as chaves é fixa (ATE_CHAVES). Ao mudar a entrada, o restante é
+  // redistribuído entre mensais e intermediárias mantendo a proporção entre elas.
+  let proporcao = PLANOS[u.plano].mensais / (PLANOS[u.plano].mensais + PLANOS[u.plano].periodicas);
+  const calc = (origem) => {
+    const ent = +s('s-ent').value;
+    const resto = ATE_CHAVES - ent;
+    const sm = s('s-men');
+    sm.max = resto;
+    if (origem === 's-ent') sm.value = Math.round(resto * proporcao);
+    const men = Math.min(+sm.value, resto);
+    if (origem === 's-men' && resto > 0) proporcao = men / resto;
+    const per = resto - men;
+    const chaves = 100 - ATE_CHAVES;
+    const nm = Math.max(1, +s('n-men').value || 1), np = Math.max(1, +s('n-per').value || 1);
     const tipo = s('tipo-per').value;
     const V = u.valor;
     s('o-ent').textContent = `${ent}% · ${brl(V * ent / 100)}`;
-    s('o-men').textContent = `${men}%`;
-    s('o-per').textContent = `${per}%`;
+    s('o-men').textContent = `${men}% · ${brl(V * men / 100)}`;
+    s('o-per').textContent = `Intermediárias: ${per}% (${brl(V * per / 100)}), o que falta para completar ${ATE_CHAVES}% até as chaves.`;
     const linhas = [
       ['Entrada', V * ent / 100],
-      [`${nm}× mensais`, men ? V * men / 100 / nm : 0],
-      np && per ? [`${np}× ${tipo}`, V * per / 100 / np] : null,
-      [`Chaves ou financiamento (${chaves}%)`, V * chaves / 100],
+      men ? [`${nm}× mensais`, V * men / 100 / nm] : null,
+      per ? [`${np}× ${tipo}`, V * per / 100 / np] : null,
     ].filter(Boolean);
     s('tab-parc').innerHTML = linhas.map(([a, b]) => `<tr><td>${a}</td><td>${brl(b)}</td></tr>`).join('') +
+      `<tr class="total"><td>Até as chaves (${ATE_CHAVES}%)</td><td>${brl(V * ATE_CHAVES / 100)}</td></tr>` +
+      `<tr><td>Chaves ou financiamento (${chaves}%)</td><td>${brl(V * chaves / 100)}</td></tr>` +
       `<tr class="total"><td>Total</td><td>${brl(V)}</td></tr>`;
   };
-  ['s-ent', 's-men', 's-per', 'n-men', 'n-per', 'tipo-per'].forEach((id) => s(id).addEventListener('input', calc));
+  ['s-ent', 's-men', 'n-men', 'n-per', 'tipo-per'].forEach((id) => s(id).addEventListener('input', () => calc(id)));
   el.querySelector('[data-acao=restaurar]').addEventListener('click', () => {
     const p = PLANOS[u.plano];
-    s('s-ent').value = p.entrada; s('s-men').value = p.mensais; s('s-per').value = p.periodicas;
+    proporcao = p.mensais / (p.mensais + p.periodicas);
+    s('s-ent').value = p.entrada; s('s-men').max = ATE_CHAVES - p.entrada; s('s-men').value = p.mensais;
     s('n-men').value = p.nMensais; s('n-per').value = p.nPeriodicas; s('tipo-per').value = p.periodo;
     calc();
   });

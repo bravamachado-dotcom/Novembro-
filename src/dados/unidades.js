@@ -74,13 +74,13 @@ import { EXTRAS } from './plantas.js';
 const STATUS = { D: 'disponivel', R: 'reservado', V: 'vendido' };
 export const COBERTURA = { 1: 4, 2: 6 }; // andar da cobertura em cada torre
 
-// Planos de pagamento da tabela (percentuais do valor de venda).
-// As unidades grandes de frente mar da Torre I não têm parcela de chaves.
+// Fluxo de pagamento: até a entrega das chaves o cliente paga sempre 50% do valor
+// (entrada + mensais + intermediárias). Os outros 50% ficam para as chaves ou o financiamento.
+// O simulador deixa redistribuir esses 50% entre entrada, mensais e intermediárias.
+export const ATE_CHAVES = 50;
 export const PLANOS = {
   padrao: { entrada: 15, mensais: 20, nMensais: 48, periodicas: 15, nPeriodicas: 7, periodo: 'semestrais', chaves: 50 },
-  semChaves: { entrada: 15, mensais: 35, nMensais: 48, periodicas: 50, nPeriodicas: 7, periodo: 'semestrais', chaves: 0 },
 };
-const SEM_CHAVES = new Set(['1-101', '1-102', '1-201', '1-202', '1-301', '1-302', '1-401', '1-402', '1-403']);
 
 export const UNIDADES = T.trim().split('\n').map((l) => {
   const [torre, fachada, num, duplex, suites, areaApto, areaTotal, vagas, st, valor] = l.split('|');
@@ -93,7 +93,7 @@ export const UNIDADES = T.trim().split('\n').map((l) => {
     suites: +suites, quartos: +suites, // todos os dormitórios do empreendimento são suítes
     areaApto: +areaApto, areaTotal: +areaTotal, vagas: +vagas,
     statusInicial: STATUS[st], valor: valor ? +valor : null,
-    plano: SEM_CHAVES.has(id) ? 'semChaves' : 'padrao',
+    plano: 'padrao',
     ...EXTRAS[id],
   };
 });

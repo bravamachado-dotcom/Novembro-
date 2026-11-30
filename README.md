@@ -28,8 +28,10 @@ A pasta `dist/` pode ser publicada de graça no GitHub Pages, Netlify ou Vercel.
   mostra o vidro como ficará na obra pronta.
 - **Ficha** em gaveta lateral, com torre, andar, áreas, quartos, suítes, vagas, hobby box,
   fachada, vista oficial, valor de tabela, planta do caderno e simulador de parcelas
-  (entrada, mensais e intermediárias semestrais ou anuais). O simulador começa no fluxo
-  da tabela: 15/20/15/50, ou 15/35/50 nas unidades da Torre I sem parcela de chaves.
+  (entrada, mensais e intermediárias semestrais ou anuais). Até as chaves o cliente paga
+  sempre 50%, e o corretor redistribui esses 50% entre entrada, mensais e intermediárias.
+  Os outros 50% ficam para as chaves ou o financiamento. O fluxo padrão é 15/20/15/50.
+  O limite fica em `ATE_CHAVES`, no arquivo `src/dados/unidades.js`.
 - **Painel** com o espelho por pavimento, o percentual vendido, filtros por tipologia e o
   botão "Destacar disponíveis".
 - **Sol real** de Santo Antônio de Lisboa, controlado por hora e mês. A ficha mostra se o
