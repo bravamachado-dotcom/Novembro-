@@ -1,0 +1,30 @@
+-- Armani Residences: unidades da fase atual (Tipo 2, 317 m², 10º ao 22º, finais 01 e 02).
+-- Rode depois de supabase/schema.sql, num projeto Supabase só do Armani.
+insert into public.unidades_status (id, status) values
+  ('1001', 'disponivel'),
+  ('1002', 'disponivel'),
+  ('1101', 'disponivel'),
+  ('1102', 'disponivel'),
+  ('1201', 'disponivel'),
+  ('1202', 'disponivel'),
+  ('1301', 'disponivel'),
+  ('1302', 'disponivel'),
+  ('1401', 'disponivel'),
+  ('1402', 'disponivel'),
+  ('1501', 'disponivel'),
+  ('1502', 'disponivel'),
+  ('1601', 'disponivel'),
+  ('1602', 'disponivel'),
+  ('1701', 'disponivel'),
+  ('1702', 'disponivel'),
+  ('1801', 'disponivel'),
+  ('1802', 'disponivel'),
+  ('1901', 'disponivel'),
+  ('1902', 'disponivel'),
+  ('2001', 'disponivel'),
+  ('2002', 'disponivel'),
+  ('2101', 'disponivel'),
+  ('2102', 'disponivel'),
+  ('2201', 'disponivel'),
+  ('2202', 'disponivel')
+  on conflict (id) do nothing;

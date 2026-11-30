@@ -7,7 +7,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "assets": "node scripts/baixar-assets.mjs",
-    "publicar": "vite build --outDir docs --emptyOutDir"
+    "publicar": "vite build --outDir docs --emptyOutDir && npm run publicar:armani",
+    "armani": "vite --config armani/vite.config.js",
+    "armani:build": "vite build --config armani/vite.config.js --outDir dist-armani --emptyOutDir",
+    "publicar:armani": "vite build --config armani/vite.config.js --outDir ../docs/armani --emptyOutDir"
   },
   "repository": {
     "type": "git",
