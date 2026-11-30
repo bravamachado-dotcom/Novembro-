@@ -18,6 +18,8 @@ const TEXTURAS = {
   grama: 'aerial_grass_rock',
   parede: 'white_plaster_02',
   areia: 'aerial_beach_01',
+  pedra: 'white_sandstone_blocks_02', // embasamento em pedra clara, como nos renders
+  ripado: 'wood_planks', // painéis de madeira da fachada
 };
 const CEU = 'kloofendal_48d_partly_cloudy_puresky';
 const RES = '1k';

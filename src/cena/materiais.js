@@ -5,13 +5,14 @@ const cache = {};
 const BASE = import.meta.env.BASE_URL + 'assets/tex/';
 
 // Material PBR com as texturas do Poly Haven (cor, normal e rugosidade).
-export function pbr(nome, { repeat = [1, 1], color = 0xffffff, roughness = 1, metalness = 0, normalScale = 1, envMapIntensity = 1 } = {}) {
-  const key = `${nome}:${repeat}:${color}`;
+export function pbr(nome, { repeat = [1, 1], color = 0xffffff, roughness = 1, metalness = 0, normalScale = 1, envMapIntensity = 1, rotation = 0 } = {}) {
+  const key = `${nome}:${repeat}:${color}:${rotation}`;
   if (cache[key]) return cache[key];
   const carregar = (arq, srgb) => {
     const t = loader.load(`${BASE}${nome}/${arq}.jpg`);
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(...repeat);
+    t.rotation = rotation;
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
@@ -32,9 +33,11 @@ function caixilho() {
   const g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
   g.fillStyle = '#2b2f33';
-  g.fillRect(0, 0, 5, 128); g.fillRect(123, 0, 5, 128);
-  g.fillRect(0, 0, 128, 6); g.fillRect(0, 122, 128, 6);
-  g.fillRect(62, 0, 3, 128);
+  g.fillRect(0, 0, 9, 128); g.fillRect(119, 0, 9, 128);
+  g.fillRect(0, 0, 128, 8); g.fillRect(0, 118, 128, 10);
+  g.fillRect(60, 0, 6, 128);
+  g.fillStyle = 'rgba(255,255,255,.35)'; // reflexo suave no vidro
+  g.beginPath(); g.moveTo(14, 112); g.lineTo(44, 14); g.lineTo(56, 14); g.lineTo(26, 112); g.fill();
   texCaixilho = new THREE.CanvasTexture(c);
   texCaixilho.colorSpace = THREE.SRGBColorSpace;
   texCaixilho.wrapS = texCaixilho.wrapT = THREE.RepeatWrapping;

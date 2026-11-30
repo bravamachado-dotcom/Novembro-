@@ -4,7 +4,7 @@ import { pbr, simples, vidroUnidade } from './materiais.js';
 
 // Eixos: x = leste, z = sul, y = altura (metros). O mar fica a oeste (x negativo).
 const PE = 3.24;      // pé-direito entre lajes (corte esquemático)
-const LAJE = 0.32;
+const LAJE = 0.55;    // bordas grossas e claras, como nos renders
 const TERRACO = 2.6;  // balanço das lajes além da fachada
 
 // Cada pavimento é dividido em segmentos de oeste para leste. Um segmento tem
@@ -37,12 +37,14 @@ export function construirTorres(cena) {
   const grupo = new THREE.Group();
   const unidades = {};       // id -> mesh
   const obstaculos = [];     // para o teste de sombra do sol
-  const matLaje = pbr('fachada', { repeat: [8, 1], color: 0xe9e2d6 });
-  const matMadeira = pbr('madeira', { repeat: [1, 2], color: 0xc9956a, roughness: 0.9 });
-  const matConcreto = pbr('fachada', { repeat: [12, 1], color: 0xd9d2c4 });
+  const matLaje = pbr('fachada', { repeat: [8, 1], color: 0xf4efe6 });
+  const matMadeira = pbr('ripado', { repeat: [3, 1], color: 0xffd2a0, roughness: 0.8, rotation: Math.PI / 2 });
+  const matConcreto = pbr('pedra', { repeat: [6, 0.55], color: 0xf3eadc, normalScale: 0.25 });
+  const matPilotis = pbr('madeira', { repeat: [2, 1], color: 0xb78256, roughness: 0.8 });
+  const pendentes = [];
   const matJardim = pbr('grama', { repeat: [10, 0.4], color: 0x6f8f4a });
   const matGuarda = new THREE.MeshPhysicalMaterial({ color: 0xcfe6ee, transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0 });
-  const matFolha = simples(0x4f7a3a, { roughness: 0.9 });
+  const matFolha = simples(0x4e7a36, { roughness: 0.95 });
   const folhas = [];
 
   const caixa = (w, h, d, mat, x, y, z, g = grupo, sombra = true) => {
@@ -60,7 +62,7 @@ export function construirTorres(cena) {
     // Embasamento em concreto ripado e pilotis com fachada de vidro e madeira.
     caixa(comp + 10, t.terreo - 0.2, D + 10, matConcreto, t.x, t.base + (t.terreo - 0.2) / 2 - 0.1, 0, torre);
     caixa(comp - 6, 2.6, D - 6, new THREE.MeshPhysicalMaterial({ color: 0x9fb7c4, roughness: 0.05, transparent: true, opacity: 0.6 }), t.x, t.base + 1.3, 0, torre, false);
-    for (let i = 0; i < 6; i++) caixa(0.9, 2.6, 0.9, matMadeira, x0 + 4 + i * (comp - 8) / 5, t.base + 1.3, D / 2 - 3, torre);
+    for (let i = 0; i < 6; i++) caixa(1.6, 2.6, 0.3, matPilotis, x0 + 4 + i * (comp - 8) / 5, t.base + 1.3, D / 2 - 2.9, torre);
     caixa(comp + 10.4, 0.7, 1.2, matJardim, t.x, t.base + t.terreo - 0.1, D / 2 + 4.6, torre);
     caixa(comp + 10.4, 0.7, 1.2, matJardim, t.x, t.base + t.terreo - 0.1, -D / 2 - 4.6, torre);
 
@@ -79,9 +81,12 @@ export function construirTorres(cena) {
         for (const s of [-1, 1]) {
           caixa(lw, 0.55, 0.7, matJardim, cx, y + 0.42, s * (ld / 2 - 0.35), torre);
           caixa(lw - 1.4, 1.05, 0.04, matGuarda, cx, y + 0.7, s * (ld / 2 - 0.9), torre, false);
-          for (let k = 0; k < lw / 1.6; k++) folhas.push([xi - balanco + k * 1.6 + Math.random(), y + 0.75, s * (ld / 2 - 0.35), 0.5 + Math.random() * 0.4]);
+          for (let k = 0; k < lw / 0.9; k++) folhas.push([xi - balanco + k * 0.9 + Math.random() * 0.5, y + 0.75, s * (ld / 2 - 0.35), 0.45 + Math.random() * 0.4]);
+          // Vegetação pendente caindo pela borda da laje.
+          for (let k = 0; k < lw / 0.55; k++) if (Math.random() < 0.75) pendentes.push([xi - balanco + k * 0.55 + Math.random() * 0.4, y - 0.3, s * (ld / 2 + 0.04), 0.4 + Math.random() * 1.0]);
         }
         caixa(0.7, 0.55, ld, matJardim, xi - balanco + 0.35, y + 0.42, 0, torre);
+        for (let k = 0; k < ld / 0.55; k++) if (Math.random() < 0.7) pendentes.push([xi - balanco - 0.04, y - 0.3, -ld / 2 + k * 0.55 + Math.random() * 0.4, 0.4 + Math.random() * 1.0]);
         caixa(0.04, 1.05, ld - 1.4, matGuarda, xi - balanco + 0.9, y + 0.7, 0, torre, false);
       }
       // Unidades: volume de vidro por unidade, clicável.
@@ -101,7 +106,11 @@ export function construirTorres(cena) {
           torre.add(m); unidades[id] = m; obstaculos.push(m);
         });
         // Painéis de madeira nas divisas entre segmentos, como nos renders.
-        for (const s of [-1, 1]) caixa(1.1, alt, 0.25, matMadeira, xs + w - 0.55, yb + alt / 2, s * (D / 2 + 0.13), torre);
+        for (const s of [-1, 1]) {
+          caixa(1.4, alt, 0.25, matMadeira, xs + w - 0.7, yb + alt / 2, s * (D / 2 + 0.13), torre);
+          if (w > 9) caixa(2.2, alt, 0.25, matMadeira, xs + w * 0.38, yb + alt / 2, s * (D / 2 + 0.13), torre);
+        }
+        if (xs === xi) for (const z of [-D / 2 + 1.2, D / 2 - 1.2]) caixa(0.25, alt, 2.4, matMadeira, xs - 0.13, yb + alt / 2, z, torre);
         xs += w;
       }
       topo = Math.max(topo, yNivel(t, nN + 1));
@@ -127,11 +136,32 @@ export function construirTorres(cena) {
   const mtx = new THREE.Matrix4(), q = new THREE.Quaternion();
   folhas.forEach(([x, y, z, s], i) => {
     q.setFromEuler(new THREE.Euler(Math.random(), Math.random() * 6, 0));
-    mtx.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s * 1.2, s * 0.6, s * 0.8));
+    mtx.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s * 1.1, s * 0.7, s * 0.8));
     inst.setMatrixAt(i, mtx);
+    inst.setColorAt(i, new THREE.Color().setScalar(0.6 + Math.random() * 0.4));
   });
   inst.castShadow = true; inst.receiveShadow = true;
   grupo.add(inst);
+  const geoPend = new THREE.IcosahedronGeometry(1, 1); geoPend.translate(0, -1, 0);
+  const pend = new THREE.InstancedMesh(geoPend, simples(0x3f6b2f, { roughness: 0.95 }), pendentes.length);
+  const cor = new THREE.Color();
+  pendentes.forEach(([x, y, z, h], i) => {
+    q.setFromEuler(new THREE.Euler(0, Math.random() * 6, (Math.random() - 0.5) * 0.3));
+    mtx.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(0.28, h * 0.5, 0.16));
+    pend.setMatrixAt(i, mtx);
+    pend.setColorAt(i, cor.setHSL(0.25 + Math.random() * 0.06, 0.4, 0.22 + Math.random() * 0.1));
+  });
+  pend.castShadow = true;
+  grupo.add(pend);
+
+  // Muro de madeira ripada nas divisas do terreno, como na entrada dos renders.
+  const ripas = [];
+  for (const z of [-31, 31]) for (let x = -58; x < 82; x += 0.45) ripas.push([x, z]);
+  const geoRipa = new THREE.BoxGeometry(0.12, 2.6, 0.12); geoRipa.translate(0, 1.3, 0);
+  const muro = new THREE.InstancedMesh(geoRipa, pbr('madeira', { color: 0xa8774c }), ripas.length);
+  ripas.forEach(([x, z], i) => { mtx.makeTranslation(x, Math.min(5, Math.max(0, (x - 8) * 0.22)), z); muro.setMatrixAt(i, mtx); });
+  muro.castShadow = true; muro.receiveShadow = true;
+  grupo.add(muro);
 
   cena.add(grupo);
   return { grupo, unidades, obstaculos };
