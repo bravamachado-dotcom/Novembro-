@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "assets": "node scripts/baixar-assets.mjs"
+    "assets": "node scripts/baixar-assets.mjs",
+    "publicar": "vite build --outDir docs --emptyOutDir"
   },
   "repository": {
     "type": "git",

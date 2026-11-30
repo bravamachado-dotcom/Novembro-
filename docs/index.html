@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Espelho de vendas · Vista Artefacto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" crossorigin src="./assets/index-Dx8M3Zbm.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BKiDkGd6.css">
+</head>
+<body>
+  <div id="app">
+    <main id="palco">
+      <canvas id="tela" aria-label="Maquete 3D do empreendimento"></canvas>
+      <div id="carregando">Carregando o empreendimento…</div>
+
+      <nav id="cameras" aria-label="Câmeras">
+        <button data-amb="fotos" class="destaque-foto">Fotos oficiais</button>
+        <span class="sep"></span>
+        <button data-cam="frente" class="ativo">Frente</button>
+        <button data-cam="lateral">Lateral</button>
+        <button data-cam="fundos">Fundos</button>
+        <button data-cam="aerea">Aérea</button>
+        <span class="sep"></span>
+        <button data-amb="hall">Hall</button>
+        <button data-amb="garagem">Garagem</button>
+        <span class="sep"></span>
+        <button id="cores" class="ativo" aria-pressed="true" title="Mostrar ou esconder as cores de status">Cores de status</button>
+      </nav>
+
+      <section id="fotos" hidden aria-label="Renderizações oficiais">
+        <div class="f-palco"><img alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none"></svg></div>
+        <div class="f-barra">
+          <button id="fotos-3d">← Maquete 3D</button>
+          <p class="f-legenda"></p>
+          <div class="f-editor"></div>
+        </div>
+        <div class="f-abas"></div>
+      </section>
+
+      <div id="interior" hidden>
+        <button id="voltar">← Voltar ao empreendimento</button>
+        <div id="interior-titulo"></div>
+        <div id="pontos"></div>
+        <p id="interior-dica">Arraste para olhar em volta. Toque nos círculos do piso para andar.</p>
+      </div>
+
+      <section id="barra-sol" aria-label="Horário e mês">
+        <button id="animar" title="Animar o dia" aria-label="Animar o dia">▶</button>
+        <label class="faixa"><span>Hora</span><input id="hora" type="range" min="300" max="1230" step="10" value="990"><output id="hora-txt">16:30</output></label>
+        <label class="faixa"><span>Mês</span><input id="mes" type="range" min="1" max="12" step="1" value="12"><output id="mes-txt">Dez</output></label>
+        <div id="sol-info"></div>
+      </section>
+    </main>
+
+    <aside id="painel">
+      <header class="cab">
+        <div>
+          <h1 id="nome-emp"></h1>
+          <p id="local-emp"></p>
+        </div>
+        <div id="usuario"></div>
+      </header>
+
+      <div id="resumo"></div>
+
+      <div class="abas" role="tablist">
+        <button role="tab" data-torre="1" class="ativo">Torre I</button>
+        <button role="tab" data-torre="2">Torre II</button>
+      </div>
+
+      <div id="filtros"></div>
+      <label class="destaque"><input type="checkbox" id="so-disp"> Destacar disponíveis</label>
+
+      <div id="grade"></div>
+
+      <ul class="legenda">
+        <li><i class="disponivel"></i>Disponível</li>
+        <li><i class="reservado"></i>Reservado</li>
+        <li><i class="vendido"></i>Vendido</li>
+      </ul>
+
+      <aside id="ficha" hidden aria-live="polite"></aside>
+    </aside>
+  </div>
+
+  <dialog id="dlg"></dialog>
+</body>
+</html>
