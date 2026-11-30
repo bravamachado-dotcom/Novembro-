@@ -52,7 +52,7 @@ export function criarFotos({ statusDe, visivel, abrirFicha, usuario, selecionada
     const f = FOTOS.find((x) => x.id === atual);
     const us = marcas[atual] || {};
     const n = Object.keys(us).length;
-    legenda.textContent = `${f.legenda} ${n ? `${n} unidades clicáveis nesta imagem.` : 'Nenhuma unidade marcada nesta imagem.'}`;
+    legenda.textContent = `${f.legenda} ${n ? `${n} ${n === 1 ? 'unidade clicável' : 'unidades clicáveis'} nesta imagem.` : 'Nenhuma unidade marcada nesta imagem.'}`;
     svg.replaceChildren();
     for (const [id, pts] of Object.entries(us)) {
       const u = porId[id]; if (!u) continue;

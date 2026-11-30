@@ -392,6 +392,7 @@ renderer.setAnimationLoop(() => {
     if (acumSol > 0.6) { acumSol = 0; atualizarSolInfo(); }
   }
   if (est.sel && est.modo === 'externo') meshes[est.sel].material.emissiveIntensity = 0.55 + Math.sin(performance.now() / 260) * 0.35;
+  if (fotos?.aberto()) return; // com as fotos abertas o 3D fica pausado (economiza bateria)
   if (est.modo === 'externo') { controles.update(); renderer.render(mundo.cena, camera); }
   else { interiores.atualizar(dt); renderer.render(interiores.cena, interiores.camera); }
 });
